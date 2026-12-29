@@ -1,6 +1,6 @@
 {
   "name": "@open-tomato/testing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The test page and render interface of the open-tomato projects: one happy-dom page for bun test that leaves Bun's own fetch in place, and the Testing Library helpers behind one list of names.",
   "license": "Apache-2.0",
   "author": "Marcos Tomatti",
