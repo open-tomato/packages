@@ -9,6 +9,10 @@
  * had when it was installed: `rafa release settle` moves the manifests and
  * not the lockfile, so 1.0.0 shipped with `^0.0.0` and could not install.
  *
+ * Each tarball's files are also judged by the repository's privacy and
+ * control-byte rules (`./ship-scan.ts`), because a tarball can hold a file
+ * git never tracked.
+ *
  * Run as `bun run pack-check`.
  * `scripts/publish-package.ts` runs the same check on the tarball it
  * publishes.
@@ -17,6 +21,8 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
+
+import { scanTarball } from './ship-scan';
 
 /** The manifest fields the check reads from a packed `package.json`. */
 export interface PackedManifest {
@@ -299,8 +305,8 @@ if (import.meta.main) {
   let failed = false;
   try {
     for (const dir of publicPackageDirs(REPO_ROOT)) {
-      const { packed } = packPackage(dir, outDir, versions, legal);
-      const problems = tarballProblems(packed, legal, versions);
+      const { path, packed } = packPackage(dir, outDir, versions, legal);
+      const problems = [...tarballProblems(packed, legal, versions), ...scanTarball(path, dir, REPO_ROOT, packed.entries.length)];
       const label = `${packed.manifest.name}@${packed.manifest.version}`;
       if (problems.length === 0) {
         console.log(`${label}: ${packed.entries.length} files, ok`);
