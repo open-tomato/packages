@@ -102,11 +102,17 @@ A release takes four steps, run from an up-to-date `main`:
    ```
 
 [The publish workflow](.github/workflows/release-publish.yml) runs every
-gate, then publishes every release tag on the commit it checks out, each
-package from its folder through
-[scripts/publish-package.ts](scripts/publish-package.ts). That script packs
-the package with each `workspace:` range filled in from the siblings'
-manifests, refuses a tarball the pack check rejects, and runs `npm publish`
+gate and the privacy gate over the whole history, then publishes every
+release tag on the commit it checks out, each package from its folder
+through [scripts/publish-package.ts](scripts/publish-package.ts). That
+script packs the package with each `workspace:` range filled in from the
+siblings' manifests, and refuses a tarball the pack check rejects. The
+pack check also judges every file inside the tarball by the privacy and
+control-byte rules, because the pack copies the package folder whole: a
+local publish would otherwise ship a file that `.gitignore` hides from the
+tree gates. It judges each file's name as well, refuses a binary file or
+an archive no rule can read, and never prints a matched value, so its
+report is safe in a public log. The script then runs `npm publish`
 through npm trusted publishing, so no token is stored anywhere. A version
 npm already holds is skipped, so a rerun publishes only what is missing.
 Runs share one concurrency group, so a run started while another is

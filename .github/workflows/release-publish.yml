@@ -7,10 +7,15 @@
 # tagged `<name>@<version>` on that commit, as the README's "Releasing"
 # section shows, and pushing those tags runs this workflow.
 #
+# Before anything publishes, the job runs `bun run gates` on the tree and
+# the privacy gate over every commit and commit identity, as the verify
+# workflow does: the release commit `rafa release settle` pushes reaches
+# main without a pull request, and this job does not wait for verify.
+#
 # Each package publishes through `scripts/publish-package.ts`, which
 # packs it with every `workspace:` range filled in from the siblings'
-# manifests, refuses a tarball the pack check rejects, and runs
-# `npm publish` on it.
+# manifests, refuses a tarball the pack check rejects or whose files hold
+# private data or control bytes, and runs `npm publish` on it.
 #
 # npm trusted publishing: npm 11.5.1 or newer, `id-token: write` on the
 # job, and a trusted publisher configured on npmjs.com for each package,
@@ -89,6 +94,9 @@ jobs:
 
       - name: Gates
         run: bun run gates
+
+      - name: Privacy (history)
+        run: bun run gate:privacy:history
 
       # The checkout holds no rafa config: `.rafa/` is local to each clone.
       - name: Write the CI config

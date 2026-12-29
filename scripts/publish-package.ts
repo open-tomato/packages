@@ -2,8 +2,9 @@
  * Publishes the package in the current folder: packs it as the pack check
  * does (`./pack.ts`), with every `workspace:` range filled in from the
  * sibling's own `package.json`, refuses a tarball the pack check rejects,
- * and runs `npm publish` on the tarball. A prerelease publishes under the
- * `next` dist-tag.
+ * refuses one whose files hold private data or control bytes
+ * (`./ship-scan.ts`), and runs `npm publish` on the tarball. A prerelease
+ * publishes under the `next` dist-tag.
  *
  * `rafa release publish` runs it in each package's folder as
  * `release.publishCommand`: `bun ../../scripts/publish-package.ts`. Extra
@@ -19,7 +20,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { distTag, packPackage, readLegalFiles, readWorkspaceVersions, tarballProblems } from './pack';
+import { distTag, packPackage, readLegalFiles, readWorkspaceVersions, REPO_ROOT, tarballProblems } from './pack';
+import { scanTarball } from './ship-scan';
 
 /**
  * The `npm publish` command for a packed tarball.
@@ -68,7 +70,7 @@ if (import.meta.main) {
     const legal = readLegalFiles();
     const { path, packed } = packPackage(process.cwd(), outDir, versions, legal);
     const label = `${packed.manifest.name}@${packed.manifest.version}`;
-    const problems = tarballProblems(packed, legal, versions);
+    const problems = [...tarballProblems(packed, legal, versions), ...scanTarball(path, process.cwd(), REPO_ROOT, packed.entries.length)];
     if (problems.length > 0) {
       problems.forEach((problem) => console.error(`${label}: ${problem}`));
       process.exitCode = 1;
