@@ -1,0 +1,4 @@
+# `bun test` from this folder runs the package's own preload, so the tests
+# below check the same path a project takes.
+[test]
+preload = ["./src/preload.ts"]

@@ -10,6 +10,7 @@ registry.
 | [`@open-tomato/eslint-plugin`](packages/eslint-plugin/README.md) | the custom rules: `no-unsafe-unicode` and `cva-only-classname` |
 | [`@open-tomato/typescript-config`](packages/typescript-config/README.md) | the strict tsconfig base, with bun, node, react and nextjs flavors and emit mixins |
 | [`@open-tomato/gates`](packages/gates/README.md) | `ot-control-byte-gate` and `ot-privacy-gate`, for CI and pre-commit hooks |
+| [`@open-tomato/testing`](packages/testing/README.md) | the `bun test` page and the render interface for React tests |
 
 A project that adopts them starts from [docs/adopting.md](docs/adopting.md).
 
